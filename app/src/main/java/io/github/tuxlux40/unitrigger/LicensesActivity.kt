@@ -1,9 +1,9 @@
-package com.abast.homebot
+package io.github.tuxlux40.unitrigger
 
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import com.abast.homebot.databinding.ActivityLicensesBinding
+import io.github.tuxlux40.unitrigger.databinding.ActivityLicensesBinding
 
 class LicensesActivity : AppCompatActivity() {
 

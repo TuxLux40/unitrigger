@@ -1,4 +1,4 @@
-package com.abast.homebot
+package io.github.tuxlux40.unitrigger
 
 import android.accessibilityservice.AccessibilityService
 import android.content.ComponentName
@@ -11,7 +11,7 @@ import android.view.accessibility.AccessibilityEvent
  * Back (upstream issue #4) and Recent apps (the old StatusBarManager reflection is blocked
  * by hidden-API restrictions on modern Android).
  */
-class HomeBotAccessibilityService : AccessibilityService() {
+class UniTriggerAccessibilityService : AccessibilityService() {
 
     override fun onServiceConnected() {
         instance = this
@@ -28,7 +28,7 @@ class HomeBotAccessibilityService : AccessibilityService() {
 
     companion object {
         @Volatile
-        private var instance: HomeBotAccessibilityService? = null
+        private var instance: UniTriggerAccessibilityService? = null
 
         fun perform(action: Int): Boolean {
             val service = instance ?: return false
@@ -37,7 +37,7 @@ class HomeBotAccessibilityService : AccessibilityService() {
 
         fun isEnabled(context: Context): Boolean {
             if (instance != null) return true
-            val expected = ComponentName(context, HomeBotAccessibilityService::class.java)
+            val expected = ComponentName(context, UniTriggerAccessibilityService::class.java)
             val enabled = Settings.Secure.getString(
                 context.contentResolver,
                 Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES

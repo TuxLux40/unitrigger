@@ -1,4 +1,4 @@
-package com.abast.homebot
+package io.github.tuxlux40.unitrigger
 
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
@@ -14,7 +14,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import com.abast.homebot.databinding.ActivityMainBinding
+import io.github.tuxlux40.unitrigger.databinding.ActivityMainBinding
 
 class MainActivity : AppCompatActivity() {
 
@@ -39,7 +39,7 @@ class MainActivity : AppCompatActivity() {
 
         if (savedInstanceState == null) {
             supportFragmentManager.beginTransaction()
-                .replace(R.id.preferences_frame, HomeBotPreferenceFragment())
+                .replace(R.id.preferences_frame, UniTriggerPreferenceFragment())
                 .commit()
         }
     }

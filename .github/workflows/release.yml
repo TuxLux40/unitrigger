@@ -27,8 +27,8 @@ jobs:
       - name: Prepare release asset
         run: |
           set -euo pipefail
-          cp app/build/outputs/apk/debug/app-debug.apk "homebot-${GITHUB_REF_NAME}.apk"
-          sha256sum "homebot-${GITHUB_REF_NAME}.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "unitrigger-${GITHUB_REF_NAME}.apk"
+          sha256sum "unitrigger-${GITHUB_REF_NAME}.apk"
 
       - name: Publish GitHub Release
         env:
@@ -36,15 +36,17 @@ jobs:
         run: |
           set -euo pipefail
           TAG="${GITHUB_REF_NAME}"
-          ASSET="homebot-${TAG}.apk"
+          ASSET="unitrigger-${TAG}.apk"
           SHA256=$(sha256sum "$ASSET" | awk '{print $1}')
           NOTES=$(printf '%s\n' \
-            "HomeBot ${TAG} remaps the home-button long press or assist gesture." \
+            "UniTrigger ${TAG} remaps the home-button long press or the assist gesture to any global action." \
+            "" \
+            "Install or update with ObtainX from https://github.com/TuxLux40/unitrigger." \
             "" \
             "SHA-256 of \`${ASSET}\`: \`${SHA256}\`")
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$ASSET" --clobber
-            gh release edit "$TAG" --title "HomeBot $TAG" --notes "$NOTES"
+            gh release edit "$TAG" --title "UniTrigger $TAG" --notes "$NOTES"
           else
-            gh release create "$TAG" "$ASSET" --title "HomeBot $TAG" --notes "$NOTES"
+            gh release create "$TAG" "$ASSET" --title "UniTrigger $TAG" --notes "$NOTES"
           fi

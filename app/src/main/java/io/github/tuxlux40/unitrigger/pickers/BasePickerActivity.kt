@@ -1,4 +1,4 @@
-package com.abast.homebot.pickers
+package io.github.tuxlux40.unitrigger.pickers
 
 import android.content.pm.ActivityInfo
 import android.os.Bundle
@@ -6,10 +6,10 @@ import android.view.View
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.abast.homebot.R
-import com.abast.homebot.applyInsets
-import com.abast.homebot.databinding.ActivityRecyclerviewBinding
-import com.abast.homebot.databinding.ListItemBinding
+import io.github.tuxlux40.unitrigger.R
+import io.github.tuxlux40.unitrigger.applyInsets
+import io.github.tuxlux40.unitrigger.databinding.ActivityRecyclerviewBinding
+import io.github.tuxlux40.unitrigger.databinding.ListItemBinding
 
 abstract class BasePickerActivity : AppCompatActivity() {
 

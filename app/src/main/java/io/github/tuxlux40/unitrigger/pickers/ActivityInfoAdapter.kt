@@ -1,11 +1,11 @@
-package com.abast.homebot.pickers
+package io.github.tuxlux40.unitrigger.pickers
 
 import android.content.Context
 import android.content.pm.ActivityInfo
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.abast.homebot.databinding.ListItemBinding
+import io.github.tuxlux40.unitrigger.databinding.ListItemBinding
 
 class ActivityInfoAdapter(
     private val context: Context,

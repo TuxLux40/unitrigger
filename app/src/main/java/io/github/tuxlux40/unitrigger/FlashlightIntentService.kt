@@ -1,4 +1,4 @@
-package com.abast.homebot
+package io.github.tuxlux40.unitrigger
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -18,8 +18,8 @@ class FlashlightService : Service() {
 
     companion object {
         const val NOTIFICATION_ID = 12345
-        const val NOTIFICATION_CHANNEL_ID = "homebot_flashlight"
-        private const val TAG = "HomeBot"
+        const val NOTIFICATION_CHANNEL_ID = "unitrigger_flashlight"
+        private const val TAG = "UniTrigger"
     }
 
     private lateinit var cameraManager: CameraManager

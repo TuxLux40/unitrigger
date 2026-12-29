@@ -20,5 +20,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "HomeBot"
+rootProject.name = "UniTrigger"
 include(":app")

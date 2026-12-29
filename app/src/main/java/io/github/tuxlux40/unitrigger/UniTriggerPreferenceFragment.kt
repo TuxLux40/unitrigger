@@ -1,4 +1,4 @@
-package com.abast.homebot
+package io.github.tuxlux40.unitrigger
 
 import android.app.Activity
 import android.content.Context
@@ -16,10 +16,10 @@ import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceGroup
 import androidx.preference.PreferenceManager
 import androidx.preference.SwitchPreferenceCompat
-import com.abast.homebot.pickers.AppPickerActivity
-import com.abast.homebot.pickers.AppPickerActivity.Companion.EXTRA_PICKED_CONTENT
+import io.github.tuxlux40.unitrigger.pickers.AppPickerActivity
+import io.github.tuxlux40.unitrigger.pickers.AppPickerActivity.Companion.EXTRA_PICKED_CONTENT
 
-class HomeBotPreferenceFragment : PreferenceFragmentCompat() {
+class UniTriggerPreferenceFragment : PreferenceFragmentCompat() {
 
     companion object {
         const val KEY_APP_LAUNCH_TYPE = "launch_type"
@@ -145,7 +145,7 @@ class HomeBotPreferenceFragment : PreferenceFragmentCompat() {
     }
 
     private fun refreshAccessibilitySummaries() {
-        val enabled = HomeBotAccessibilityService.isEnabled(requireContext())
+        val enabled = UniTriggerAccessibilityService.isEnabled(requireContext())
         for (key in listOf(SWITCH_KEY_BACK, SWITCH_KEY_RECENTS)) {
             val pref = switches[key] ?: continue
             if (pref.isChecked && !enabled) {

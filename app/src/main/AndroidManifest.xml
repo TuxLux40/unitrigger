@@ -23,7 +23,7 @@
     </queries>
 
     <application
-        android:name=".HomeBotApp"
+        android:name=".UniTriggerApp"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -82,7 +82,7 @@
         </service>
 
         <service
-            android:name=".HomeBotAccessibilityService"
+            android:name=".UniTriggerAccessibilityService"
             android:exported="true"
             android:label="@string/accessibility_service_label"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">

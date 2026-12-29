@@ -4,15 +4,15 @@ plugins {
 }
 
 android {
-    namespace = "com.abast.homebot"
+    namespace = "io.github.tuxlux40.unitrigger"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.abast.homebot"
+        applicationId = "io.github.tuxlux40.unitrigger"
         minSdk = 23
         targetSdk = 35
-        versionCode = 13
-        versionName = "1.3"
+        versionCode = 14
+        versionName = "1.4"
     }
 
     buildTypes {

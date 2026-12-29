@@ -1,9 +1,9 @@
-package com.abast.homebot
+package io.github.tuxlux40.unitrigger
 
 import android.app.Application
 import com.google.android.material.color.DynamicColors
 
-class HomeBotApp : Application() {
+class UniTriggerApp : Application() {
     override fun onCreate() {
         super.onCreate()
         DynamicColors.applyToActivitiesIfAvailable(this)

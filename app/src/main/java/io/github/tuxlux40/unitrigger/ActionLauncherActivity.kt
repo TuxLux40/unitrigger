@@ -1,4 +1,4 @@
-package com.abast.homebot
+package io.github.tuxlux40.unitrigger
 
 import android.accessibilityservice.AccessibilityService
 import android.content.ActivityNotFoundException
@@ -11,16 +11,16 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.preference.PreferenceManager
-import com.abast.homebot.HomeBotPreferenceFragment.Companion.KEY_APP_LAUNCH_TYPE
-import com.abast.homebot.HomeBotPreferenceFragment.Companion.KEY_APP_LAUNCH_VALUE
-import com.abast.homebot.HomeBotPreferenceFragment.Companion.KEY_BRIGHTNESS_LOW
-import com.abast.homebot.HomeBotPreferenceFragment.Companion.SWITCH_KEY_APP
-import com.abast.homebot.HomeBotPreferenceFragment.Companion.SWITCH_KEY_BACK
-import com.abast.homebot.HomeBotPreferenceFragment.Companion.SWITCH_KEY_BRIGHTNESS
-import com.abast.homebot.HomeBotPreferenceFragment.Companion.SWITCH_KEY_FLASHLIGHT
-import com.abast.homebot.HomeBotPreferenceFragment.Companion.SWITCH_KEY_RECENTS
-import com.abast.homebot.HomeBotPreferenceFragment.Companion.SWITCH_KEY_SHORTCUT
-import com.abast.homebot.HomeBotPreferenceFragment.Companion.SWITCH_KEY_WEB
+import io.github.tuxlux40.unitrigger.UniTriggerPreferenceFragment.Companion.KEY_APP_LAUNCH_TYPE
+import io.github.tuxlux40.unitrigger.UniTriggerPreferenceFragment.Companion.KEY_APP_LAUNCH_VALUE
+import io.github.tuxlux40.unitrigger.UniTriggerPreferenceFragment.Companion.KEY_BRIGHTNESS_LOW
+import io.github.tuxlux40.unitrigger.UniTriggerPreferenceFragment.Companion.SWITCH_KEY_APP
+import io.github.tuxlux40.unitrigger.UniTriggerPreferenceFragment.Companion.SWITCH_KEY_BACK
+import io.github.tuxlux40.unitrigger.UniTriggerPreferenceFragment.Companion.SWITCH_KEY_BRIGHTNESS
+import io.github.tuxlux40.unitrigger.UniTriggerPreferenceFragment.Companion.SWITCH_KEY_FLASHLIGHT
+import io.github.tuxlux40.unitrigger.UniTriggerPreferenceFragment.Companion.SWITCH_KEY_RECENTS
+import io.github.tuxlux40.unitrigger.UniTriggerPreferenceFragment.Companion.SWITCH_KEY_SHORTCUT
+import io.github.tuxlux40.unitrigger.UniTriggerPreferenceFragment.Companion.SWITCH_KEY_WEB
 import java.net.URISyntaxException
 
 class ActionLauncherActivity : AppCompatActivity() {
@@ -88,7 +88,7 @@ class ActionLauncherActivity : AppCompatActivity() {
      * Hidden StatusBarManager reflection is blocked on Android 9 and later.
      */
     private fun runGlobalAction(action: Int) {
-        if (HomeBotAccessibilityService.perform(action)) {
+        if (UniTriggerAccessibilityService.perform(action)) {
             finish()
             return
         }
@@ -103,7 +103,7 @@ class ActionLauncherActivity : AppCompatActivity() {
 
     /**
      * Toggles brightness between a low level and maximum.
-     * The direction is stored by HomeBot, because some Android 12 devices report
+     * The direction is stored by UniTrigger, because some Android 12 devices report
      * a brightness value that makes a read-based toggle always jump to maximum
      * (upstream issue #5).
      */
@@ -158,7 +158,7 @@ class ActionLauncherActivity : AppCompatActivity() {
     }
 
     companion object {
-        private const val TAG = "HomeBot"
+        private const val TAG = "UniTrigger"
         private const val LOW_BRIGHTNESS = 10
         private const val MAX_BRIGHTNESS = 255
     }

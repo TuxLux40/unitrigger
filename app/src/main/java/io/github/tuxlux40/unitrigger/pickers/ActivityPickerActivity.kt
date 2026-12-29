@@ -1,4 +1,4 @@
-package com.abast.homebot.pickers
+package io.github.tuxlux40.unitrigger.pickers
 
 import android.app.Activity
 import android.content.Intent
@@ -6,7 +6,7 @@ import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.widget.Toast
-import com.abast.homebot.parcelableCompat
+import io.github.tuxlux40.unitrigger.parcelableCompat
 import java.util.concurrent.Executors
 
 class ActivityPickerActivity : BasePickerActivity() {

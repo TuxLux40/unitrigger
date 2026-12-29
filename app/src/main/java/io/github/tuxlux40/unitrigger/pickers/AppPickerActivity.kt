@@ -1,11 +1,11 @@
-package com.abast.homebot.pickers
+package io.github.tuxlux40.unitrigger.pickers
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.os.Bundle
-import com.abast.homebot.R
+import io.github.tuxlux40.unitrigger.R
 import java.util.Locale
 import java.util.concurrent.Executors
 
