@@ -1,76 +1,82 @@
 package com.abast.homebot
 
+import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
-import androidx.appcompat.app.AppCompatActivity
-import android.os.Bundle
-import android.widget.Toast
 import android.content.Intent
+import android.os.Bundle
 import android.provider.Settings
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
-import kotlinx.android.synthetic.main.activity_main.*
+import android.widget.Toast
+import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import com.abast.homebot.databinding.ActivityMainBinding
 
 class MainActivity : AppCompatActivity() {
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
+    private lateinit var binding: ActivityMainBinding
 
-        warningButton.setOnClickListener{
-            // Opens assistant settings
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        setSupportActionBar(binding.toolbar)
+        applyInsets(binding.root)
+
+        binding.warningButton.setOnClickListener {
             val intent = Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)
-            val packageManager = packageManager
-            if (intent.resolveActivity(packageManager) != null) {
+            try {
                 startActivity(intent)
-            } else {
-                Toast.makeText(this,getString(R.string.error_no_assistant),Toast.LENGTH_LONG).show()
+            } catch (e: ActivityNotFoundException) {
+                Toast.makeText(this, getString(R.string.error_no_assistant), Toast.LENGTH_LONG).show()
             }
         }
 
-        supportFragmentManager.beginTransaction().replace(R.id.preferences_frame, HomeBotPreferenceFragment()).commit()
+        if (savedInstanceState == null) {
+            supportFragmentManager.beginTransaction()
+                .replace(R.id.preferences_frame, HomeBotPreferenceFragment())
+                .commit()
+        }
     }
 
     override fun onResume() {
         super.onResume()
-        if(isAssistApp(this)){
-            warningText.visibility = View.GONE
-            warningButton.visibility = View.GONE
-        }else{
-            warningText.visibility = View.VISIBLE
-            warningButton.visibility = View.VISIBLE
-        }
+        val assist = isAssistApp(this)
+        binding.warningCard.visibility = if (assist) View.GONE else View.VISIBLE
     }
 
-    override fun onCreateOptionsMenu(menu: Menu?): Boolean {
-        menuInflater.inflate(R.menu.menu,menu)
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menuInflater.inflate(R.menu.menu, menu)
         return true
     }
 
-    override fun onOptionsItemSelected(item: MenuItem?): Boolean {
-        if(item?.itemId == R.id.licenses){
-            startActivity(Intent(this,LicensesActivity::class.java))
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        if (item.itemId == R.id.licenses) {
+            startActivity(Intent(this, LicensesActivity::class.java))
             return true
         }
         return super.onOptionsItemSelected(item)
     }
 
-    /**
-     * Checks if app is set as the Assist app.
-     */
-    private fun isAssistApp(context: Context) : Boolean {
+    private fun isAssistApp(context: Context): Boolean {
         val assistant = Settings.Secure.getString(context.contentResolver, "assistant")
-        var isAssistApp = false
-        if (assistant != null) {
-            val cn = ComponentName.unflattenFromString(assistant)
-            if (cn != null) {
-                if (cn.packageName == context.packageName) {
-                    isAssistApp = true
-                }
-            }
+        val voiceInteraction = Settings.Secure.getString(context.contentResolver, "voice_interaction_service")
+        return listOf(assistant, voiceInteraction).any { value ->
+            val cn = value?.let { ComponentName.unflattenFromString(it) }
+            cn?.packageName == context.packageName
         }
-        return isAssistApp
     }
+}
 
+internal fun AppCompatActivity.applyInsets(root: View) {
+    ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
+        val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+        view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+        insets
+    }
 }

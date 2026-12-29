@@ -1,38 +1,53 @@
-<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <PreferenceCategory android:title="@string/pref_header">
+    <PreferenceCategory
+        android:title="@string/pref_header"
+        app:iconSpaceReserved="false">
 
-        <SwitchPreference
+        <SwitchPreferenceCompat
             android:defaultValue="false"
             android:key="action_app"
-            android:title="@string/pref_title_app" />
+            android:title="@string/pref_title_app"
+            android:icon="@drawable/ic_pref_app"
+            app:iconSpaceReserved="true" />
 
-        <SwitchPreference
+        <SwitchPreferenceCompat
             android:defaultValue="false"
             android:key="action_shortcut"
-            android:title="@string/pref_title_shortcut" />
+            android:title="@string/pref_title_shortcut"
+            android:icon="@drawable/ic_pref_shortcut" />
 
-        <SwitchPreference
+        <SwitchPreferenceCompat
             android:defaultValue="false"
             android:key="action_flashlight"
-            android:title="@string/pref_title_flashlight" />
+            android:title="@string/pref_title_flashlight"
+            android:icon="@drawable/ic_flashlight" />
 
-        <SwitchPreference
+        <SwitchPreferenceCompat
             android:defaultValue="false"
             android:key="action_brightness"
-            android:title="@string/pref_title_brightness" />
+            android:title="@string/pref_title_brightness"
+            android:icon="@drawable/ic_pref_brightness" />
 
-        <SwitchPreference
-                android:defaultValue="false"
-                android:key="action_web"
-                android:title="@string/pref_title_web" />
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="action_web"
+            android:title="@string/pref_title_web"
+            android:icon="@drawable/ic_pref_web" />
 
-        <SwitchPreference
-                android:defaultValue="false"
-                android:key="action_recents"
-                android:title="@string/pref_title_recents" />
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="action_recents"
+            android:title="@string/pref_title_recents"
+            android:icon="@drawable/ic_pref_recents" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="action_back"
+            android:title="@string/pref_title_back"
+            android:icon="@drawable/ic_pref_back" />
 
     </PreferenceCategory>
-
-
 </PreferenceScreen>

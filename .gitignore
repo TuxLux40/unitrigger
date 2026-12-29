@@ -36,5 +36,4 @@ output.json
 obj/
 .externalNativeBuild
 
-# Ignore licesnse html file
-app/src/main/assets/licenses.html
+# Generated license HTML is committed so the licenses screen works without the old plugin.

@@ -1,58 +1,61 @@
 package com.abast.homebot.pickers
 
 import android.content.pm.ActivityInfo
-import android.content.pm.ResolveInfo
-import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.view.View
+import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import com.abast.homebot.R
-import kotlinx.android.synthetic.main.activity_recyclerview.*
-import kotlinx.android.synthetic.main.list_item.view.*
+import com.abast.homebot.applyInsets
+import com.abast.homebot.databinding.ActivityRecyclerviewBinding
+import com.abast.homebot.databinding.ListItemBinding
 
 abstract class BasePickerActivity : AppCompatActivity() {
 
-    lateinit var adapter : ActivityInfoAdapter
-    var headerItem : ActivityInfo? = null
+    lateinit var adapter: ActivityInfoAdapter
+    protected lateinit var binding: ActivityRecyclerviewBinding
+    var headerItem: ActivityInfo? = null
 
     abstract fun onItemClick(item: ActivityInfo)
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_recyclerview)
+        binding = ActivityRecyclerviewBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        setSupportActionBar(binding.toolbar)
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        applyInsets(binding.root)
 
-        adapter = ActivityInfoAdapter(this) {
-            onItemClick(it)
-        }
-
-        recycler_view.layoutManager = LinearLayoutManager(this,RecyclerView.VERTICAL,false)
-        recycler_view.adapter = adapter
+        adapter = ActivityInfoAdapter(this) { onItemClick(it) }
+        binding.recyclerView.layoutManager = LinearLayoutManager(this)
+        binding.recyclerView.adapter = adapter
     }
 
-    fun setLoading(enabled: Boolean){
-        progressBar.visibility = if(enabled) View.VISIBLE else View.INVISIBLE
+    override fun onSupportNavigateUp(): Boolean {
+        finish()
+        return true
     }
 
-    fun setHeader(item : ActivityInfo){
+    fun setLoading(enabled: Boolean) {
+        binding.progressBar.visibility = if (enabled) View.VISIBLE else View.INVISIBLE
+    }
+
+    fun setHeader(item: ActivityInfo) {
         headerItem = item
-        headerTitle.visibility = View.VISIBLE
-        header.visibility = View.VISIBLE
+        binding.headerTitle.visibility = View.VISIBLE
+        binding.header.root.visibility = View.VISIBLE
+        val header: ListItemBinding = binding.header
         header.label.text = item.loadLabel(packageManager)
         header.subtitle.text = getString(R.string.default_activity)
         header.image.setImageDrawable(item.loadIcon(packageManager))
-        header.setOnClickListener{ onItemClick(item) }
+        header.root.setOnClickListener { onItemClick(item) }
     }
 
-    fun setListItems(items : Array<ActivityInfo>){
+    fun setListItems(items: Array<ActivityInfo>) {
         adapter.items = items
         adapter.notifyDataSetChanged()
-
-        if(items.isEmpty()){
-            emptyText.visibility = View.VISIBLE
-        }else{
-            emptyText.visibility = View.GONE
-        }
+        binding.emptyText.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
     }
-
 }

@@ -1,21 +1,23 @@
 package com.abast.homebot
 
-import android.app.Activity.RESULT_OK
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.ActivityInfo
-import android.os.Bundle
-import androidx.preference.*
-import com.abast.homebot.pickers.AppPickerActivity
 import android.net.Uri
-import android.os.Build
+import android.os.Bundle
 import android.provider.Settings
 import android.widget.EditText
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
+import androidx.preference.Preference
+import androidx.preference.PreferenceFragmentCompat
+import androidx.preference.PreferenceGroup
+import androidx.preference.PreferenceManager
+import androidx.preference.SwitchPreferenceCompat
+import com.abast.homebot.pickers.AppPickerActivity
 import com.abast.homebot.pickers.AppPickerActivity.Companion.EXTRA_PICKED_CONTENT
-import com.abast.homebot.pickers.AppPickerActivity.Companion.REQUEST_CODE_APP
-import com.abast.homebot.pickers.AppPickerActivity.Companion.REQUEST_CODE_SHORTCUT
 
 class HomeBotPreferenceFragment : PreferenceFragmentCompat() {
 
@@ -23,6 +25,7 @@ class HomeBotPreferenceFragment : PreferenceFragmentCompat() {
         const val KEY_APP_LAUNCH_TYPE = "launch_type"
         const val KEY_APP_LAUNCH_VALUE = "launch_value"
         const val KEY_APP_ACTIVE_SUMMARY = "summary"
+        const val KEY_BRIGHTNESS_LOW = "brightness_low"
 
         const val SWITCH_KEY_APP = "action_app"
         const val SWITCH_KEY_SHORTCUT = "action_shortcut"
@@ -30,174 +33,193 @@ class HomeBotPreferenceFragment : PreferenceFragmentCompat() {
         const val SWITCH_KEY_FLASHLIGHT = "action_flashlight"
         const val SWITCH_KEY_RECENTS = "action_recents"
         const val SWITCH_KEY_BRIGHTNESS = "action_brightness"
+        const val SWITCH_KEY_BACK = "action_back"
     }
 
-    private lateinit var sharedPreferences : SharedPreferences
-    private var switches : HashMap<String, SwitchPreference> = HashMap()
+    private lateinit var sharedPreferences: SharedPreferences
+    private val switches = HashMap<String, SwitchPreferenceCompat>()
 
-    private lateinit var appPickerIntent : Intent
-    private lateinit var shortcutPickerIntent : Intent
+    private val appPickerLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val appData = result.data?.parcelableExtraCompat<ActivityInfo>(EXTRA_PICKED_CONTENT)
+            if (appData != null) {
+                val label = appData.loadLabel(requireContext().packageManager).toString()
+                switches[SWITCH_KEY_APP]?.summary = label
+                val activityIntent = Intent()
+                activityIntent.setClassName(appData.packageName, appData.name)
+                saveSettings(activityIntent.toUri(Intent.URI_INTENT_SCHEME), label)
+            } else {
+                clearSelection()
+            }
+        } else {
+            clearSelection()
+        }
+    }
+
+    private val shortcutPickerLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val shortcutIntent = result.data?.parcelableExtraCompat<Intent>(Intent.EXTRA_SHORTCUT_INTENT)
+            val shortcutName = result.data?.getStringExtra(Intent.EXTRA_SHORTCUT_NAME)
+            if (shortcutIntent != null) {
+                switches[SWITCH_KEY_SHORTCUT]?.summary = shortcutName
+                saveSettings(shortcutIntent.toUri(Intent.URI_INTENT_SCHEME), shortcutName)
+            } else {
+                clearSelection()
+            }
+        } else {
+            clearSelection()
+        }
+    }
 
     override fun onAttach(context: Context) {
         super.onAttach(context)
         sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
-
-        // Make intents for App and shortcut picker activities
-        appPickerIntent = Intent(context,AppPickerActivity::class.java)
-        appPickerIntent.putExtra(AppPickerActivity.EXTRA_LABEL,getString(R.string.choose_app))
-        appPickerIntent.putExtra(AppPickerActivity.EXTRA_PICK_TYPE,AppPickerActivity.PICK_TYPE_APP)
-
-        shortcutPickerIntent = Intent(context,AppPickerActivity::class.java)
-        shortcutPickerIntent.putExtra(AppPickerActivity.EXTRA_LABEL,getString(R.string.choose_shortcut))
-        shortcutPickerIntent.putExtra(AppPickerActivity.EXTRA_PICK_TYPE,AppPickerActivity.PICK_TYPE_SHORTCUT)
     }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
-        addPreferencesFromResource(R.xml.pref_general)
+        setPreferencesFromResource(R.xml.pref_general, rootKey)
         val prefCategory = preferenceScreen.getPreference(0) as PreferenceGroup
-        val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(activity)
-        // Store all switches in HashMap
         for (i in 0 until prefCategory.preferenceCount) {
-            val pref = prefCategory.getPreference(i);
-            switches[pref.key] = pref as SwitchPreference
+            val pref = prefCategory.getPreference(i)
+            if (pref is SwitchPreferenceCompat) {
+                switches[pref.key] = pref
+            }
         }
-        // Read saved data
         val currentSwitch = sharedPreferences.getString(KEY_APP_LAUNCH_TYPE, "")
-        val summary = sharedPreferences.getString(KEY_APP_ACTIVE_SUMMARY,"")
-        switches[currentSwitch!!]?.summary = summary
+        val summary = sharedPreferences.getString(KEY_APP_ACTIVE_SUMMARY, "")
+        switches[currentSwitch]?.isChecked = true
+        switches[currentSwitch]?.summary = summary
+        refreshAccessibilitySummaries()
     }
 
-    override fun onPreferenceTreeClick(preference: Preference?): Boolean {
-        val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(activity)
-        val editor = sharedPreferences.edit()
-        val switch = preference as SwitchPreference
+    override fun onPreferenceTreeClick(preference: Preference): Boolean {
+        val switch = preference as? SwitchPreferenceCompat
+            ?: return super.onPreferenceTreeClick(preference)
         uncheckAllSwitchesBut(switch.key)
-        if(switch.isChecked){
-            editor.putString(KEY_APP_LAUNCH_TYPE,switch.key)
+        val editor = sharedPreferences.edit()
+        if (switch.isChecked) {
+            editor.putString(KEY_APP_LAUNCH_TYPE, switch.key)
             editor.remove(KEY_APP_ACTIVE_SUMMARY)
             editor.apply()
-            when(switch.key){
-                SWITCH_KEY_APP -> startActivityForResult(appPickerIntent,AppPickerActivity.REQUEST_CODE_APP)
-                SWITCH_KEY_SHORTCUT -> startActivityForResult(shortcutPickerIntent,AppPickerActivity.REQUEST_CODE_SHORTCUT)
+            when (switch.key) {
+                SWITCH_KEY_APP -> appPickerLauncher.launch(pickerIntent(AppPickerActivity.PICK_TYPE_APP, R.string.choose_app))
+                SWITCH_KEY_SHORTCUT -> shortcutPickerLauncher.launch(pickerIntent(AppPickerActivity.PICK_TYPE_SHORTCUT, R.string.choose_shortcut))
                 SWITCH_KEY_BRIGHTNESS -> askForBrightnessPermission()
-                SWITCH_KEY_WEB -> showWebDialog(){ setLaunchUrl(it) }
+                SWITCH_KEY_WEB -> showWebDialog { setLaunchUrl(it) }
+                SWITCH_KEY_BACK, SWITCH_KEY_RECENTS -> refreshAccessibilitySummaries()
             }
-        }else{
+        } else {
             editor.remove(KEY_APP_LAUNCH_TYPE)
             editor.remove(KEY_APP_LAUNCH_VALUE)
             editor.remove(KEY_APP_ACTIVE_SUMMARY)
             editor.apply()
-            switches[switch.key]?.summary = null
+            switch.summary = null
         }
         return super.onPreferenceTreeClick(preference)
     }
 
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if(resultCode == RESULT_OK){
-            val sharedPreferences : SharedPreferences = PreferenceManager.getDefaultSharedPreferences(activity)
-            when(requestCode){
-                REQUEST_CODE_APP -> {
-                    val appData = data?.extras?.getParcelable<ActivityInfo>(EXTRA_PICKED_CONTENT)
-                    if(appData != null){
-                        val label = appData.loadLabel(activity?.packageManager!!).toString()
-                        switches[SWITCH_KEY_APP]?.summary = label
-                        val activityIntent = Intent()
-                        activityIntent.setClassName(appData.packageName, appData.name)
-                        saveSettings(launchValue = activityIntent.toUri(Intent.URI_INTENT_SCHEME),summary = label)
-                    }
-                }
-                REQUEST_CODE_SHORTCUT -> {
-                    val shortcutIntent = data?.extras?.getParcelable<Intent>(Intent.EXTRA_SHORTCUT_INTENT)
-                    val shortcutName = data?.extras?.getString(Intent.EXTRA_SHORTCUT_NAME)
-                    switches[SWITCH_KEY_SHORTCUT]?.summary = shortcutName
-                    saveSettings(launchValue = shortcutIntent?.toUri(Intent.URI_INTENT_SCHEME),summary = shortcutName)
-                }
-            }
-        }else{
-            // Sets all switches to off
-            switches.map{ it.value.isChecked = false }
-        }
-    }
-
     override fun onResume() {
         super.onResume()
-
-        // Check if we have brightness permission
         val brightnessSwitch = switches[SWITCH_KEY_BRIGHTNESS]
-        if (!Settings.System.canWrite(activity) && brightnessSwitch?.isChecked == true) {
+        if (!Settings.System.canWrite(requireContext()) && brightnessSwitch?.isChecked == true) {
             brightnessSwitch.isChecked = false
+            if (sharedPreferences.getString(KEY_APP_LAUNCH_TYPE, null) == SWITCH_KEY_BRIGHTNESS) {
+                sharedPreferences.edit()
+                    .remove(KEY_APP_LAUNCH_TYPE)
+                    .remove(KEY_APP_LAUNCH_VALUE)
+                    .remove(KEY_APP_ACTIVE_SUMMARY)
+                    .apply()
+            }
         }
+        refreshAccessibilitySummaries()
     }
 
-    // ============== Utils ============== //
+    private fun pickerIntent(type: String, label: Int): Intent {
+        return Intent(requireContext(), AppPickerActivity::class.java)
+            .putExtra(AppPickerActivity.EXTRA_LABEL, getString(label))
+            .putExtra(AppPickerActivity.EXTRA_PICK_TYPE, type)
+    }
 
-    /**
-     * Opens settings app to enable settings write
-     */
-    private fun askForBrightnessPermission() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            if (!Settings.System.canWrite(activity)) {
-                val intent = Intent(android.provider.Settings.ACTION_MANAGE_WRITE_SETTINGS)
-                intent.data = Uri.parse("package:" + activity!!.packageName)
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                startActivity(intent)
+    private fun refreshAccessibilitySummaries() {
+        val enabled = HomeBotAccessibilityService.isEnabled(requireContext())
+        for (key in listOf(SWITCH_KEY_BACK, SWITCH_KEY_RECENTS)) {
+            val pref = switches[key] ?: continue
+            if (pref.isChecked && !enabled) {
+                pref.setSummary(R.string.accessibility_required_summary)
+            } else if (pref.isChecked) {
+                pref.summary = null
             }
         }
     }
 
-    /**
-     * Shows dialog with EditText to enter a url
-     */
-    private fun showWebDialog(onInput : (String) -> Unit) {
-        context?.let{
-            val et = EditText(it)
-            et.hint = getString(R.string.web_hint)
-            val builder = AlertDialog.Builder(it)
-            builder.setTitle(R.string.enter_url)
-            builder.setView(et)
-            builder.setPositiveButton(R.string.ok){dialog, _ ->
-                onInput.invoke(et.text.toString())
+    private fun askForBrightnessPermission() {
+        if (!Settings.System.canWrite(requireContext())) {
+            val intent = Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS)
+            intent.data = Uri.parse("package:" + requireContext().packageName)
+            startActivity(intent)
+        }
+    }
+
+    private fun showWebDialog(onInput: (String) -> Unit) {
+        val context = context ?: return
+        val input = EditText(context)
+        input.hint = getString(R.string.web_hint)
+        input.setSingleLine()
+        val padding = (20 * resources.displayMetrics.density).toInt()
+        val container = android.widget.FrameLayout(context)
+        container.setPadding(padding, padding / 2, padding, 0)
+        container.addView(input)
+        AlertDialog.Builder(context)
+            .setTitle(R.string.enter_url)
+            .setView(container)
+            .setPositiveButton(R.string.ok) { dialog, _ ->
+                onInput(input.text.toString())
                 dialog.dismiss()
             }
-            builder.setNegativeButton(R.string.cancel){dialog,_ ->
+            .setNegativeButton(R.string.cancel) { dialog, _ ->
                 switches[SWITCH_KEY_WEB]?.isChecked = false
                 dialog.cancel()
             }
-            val dialog: AlertDialog = builder.create()
-            dialog.show()
-        }
+            .setOnCancelListener {
+                switches[SWITCH_KEY_WEB]?.isChecked = false
+            }
+            .show()
     }
 
-    /**
-     *  Toggles all switches off except the one with the provided key
-     */
     private fun uncheckAllSwitchesBut(key: String) {
-        for (entry in switches.entries) {
-            if (entry.key != key) {
-                val pref = entry.value
+        for ((entryKey, pref) in switches) {
+            if (entryKey != key) {
                 pref.isChecked = false
                 pref.summary = ""
             }
         }
     }
 
-    /**
-     * Sets the web url to launch
-     */
-    private fun setLaunchUrl(it: String) {
-        switches[SWITCH_KEY_WEB]?.summary = it
-        saveSettings(it,it)
+    private fun clearSelection() {
+        switches.values.forEach {
+            it.isChecked = false
+            it.summary = ""
+        }
+        sharedPreferences.edit()
+            .remove(KEY_APP_LAUNCH_TYPE)
+            .remove(KEY_APP_LAUNCH_VALUE)
+            .remove(KEY_APP_ACTIVE_SUMMARY)
+            .apply()
     }
 
-    /**
-     * Utility function to save launch settings to SharedPreferences
-     */
-    private fun saveSettings(launchValue : String?, summary : String?){
-        val editor = sharedPreferences.edit()
-        editor.putString(KEY_APP_LAUNCH_VALUE, launchValue)
-        editor.putString(KEY_APP_ACTIVE_SUMMARY, summary)
-        editor.apply()
+    private fun setLaunchUrl(url: String) {
+        switches[SWITCH_KEY_WEB]?.summary = url
+        saveSettings(url, url)
     }
 
+    private fun saveSettings(launchValue: String?, summary: String?) {
+        sharedPreferences.edit()
+            .putString(KEY_APP_LAUNCH_VALUE, launchValue)
+            .putString(KEY_APP_ACTIVE_SUMMARY, summary)
+            .apply()
+    }
 }

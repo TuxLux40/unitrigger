@@ -3,40 +3,39 @@ package com.abast.homebot.pickers
 import android.content.Context
 import android.content.pm.ActivityInfo
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.abast.homebot.R
-import kotlinx.android.synthetic.main.list_item.view.*
+import com.abast.homebot.databinding.ListItemBinding
 
-class ActivityInfoAdapter(private val context : Context, val onItemClick: (ActivityInfo) -> Unit) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+class ActivityInfoAdapter(
+    private val context: Context,
+    val onItemClick: (ActivityInfo) -> Unit
+) : RecyclerView.Adapter<ActivityInfoAdapter.ListItemViewHolder>() {
 
-    var items : Array<ActivityInfo> = emptyArray()
+    var items: Array<ActivityInfo> = emptyArray()
 
     override fun getItemCount(): Int = items.size
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
-        return ListItemViewHolder(LayoutInflater.from(context).inflate(R.layout.list_item,parent,false))
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ListItemViewHolder {
+        val binding = ListItemBinding.inflate(LayoutInflater.from(context), parent, false)
+        return ListItemViewHolder(binding)
     }
 
-    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        val item = items.get(position)
-        val vh : ListItemViewHolder = holder as ListItemViewHolder
-        vh.image.setImageDrawable(item.loadIcon(context.packageManager))
-        vh.subtitle.text = item.name
-        vh.label.text = item.loadLabel(context.packageManager)
+    override fun onBindViewHolder(holder: ListItemViewHolder, position: Int) {
+        val item = items[position]
+        holder.binding.image.setImageDrawable(item.loadIcon(context.packageManager))
+        holder.binding.subtitle.text = item.name
+        holder.binding.label.text = item.loadLabel(context.packageManager)
     }
 
-    inner class ListItemViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-        val label = view.label
-        val subtitle = view.subtitle
-        val image = view.image
-
-        init{
-            view.setOnClickListener{
-                onItemClick.invoke(items[adapterPosition])
+    inner class ListItemViewHolder(val binding: ListItemBinding) : RecyclerView.ViewHolder(binding.root) {
+        init {
+            binding.root.setOnClickListener {
+                val position = bindingAdapterPosition
+                if (position != RecyclerView.NO_POSITION) {
+                    onItemClick(items[position])
+                }
             }
         }
     }
-
 }
